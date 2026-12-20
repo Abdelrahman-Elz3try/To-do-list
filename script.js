@@ -1,0 +1,133 @@
+// add task - render tasks - toggle check box - delete task
+
+
+const taskForm = document.getElementById("taskForm");
+const taskInput = document.getElementById("taskInput");
+const taskCategory = document.getElementById("taskCategory");
+const taskList = document.getElementById("taskList");
+const Daily = document.getElementById("2");
+const clearCompletedBtn = document.querySelector(".clear-completed-btn"); //clear btn
+console.log(Daily);
+
+let tasks = [];
+
+// Add Task
+taskForm.addEventListener("submit", function (e) {
+  e.preventDefault(); //-----> to avoid reload page
+
+  const title = taskInput.value.trim();
+  const category = taskCategory.value || "General";
+
+  if (title === "") {
+    alert("Please enter a task!");
+    return;
+  }
+
+  const newTask = {
+    id: Date.now(), //---->time per millieconds
+    title: title,
+    category: category,
+    completed: false, // التاسك موجود فعلا بس لسا مخلصتهوش
+  };
+
+  tasks.push(newTask);
+
+  taskInput.value = "";
+  taskCategory.value = "";
+
+  //   Render Tasks
+  renderTasks(); // بعرضهم بقي
+});
+
+// Delete Task
+function deleteTask(id) {
+  tasks = tasks.filter(function (task) {
+    return task.id !== id; // بيسيب وبيحفظ اي ايدي غير  الي انا عايز امسحه 
+  });
+
+  renderTasks();
+}
+
+function toggleTask(id) { 
+  tasks.forEach(function (task) { // عشان الف علي كل العناصر واشوف الشروط
+    if (task.id === id) {
+      task.completed = !task.completed; // ادوس يشتغل لو مطفي وادوس يطفي لو شغال
+    }
+  });
+
+  renderTasks();
+}
+
+function renderTasks() {
+  console.log(tasks);
+
+  taskList.innerHTML = ""; // لازم افضي اول
+  // Tasks lenth = 0 << empty state
+  if (tasks.length === 0) { // باكد ان الاراي فضت ولا
+    taskList.innerHTML = `<p class='text-center my-4 text-muted'>No Tasks Yet, Add your first Task!</p>`;
+    return;
+  }
+
+  // Clear Completed Tasks
+clearCompletedBtn.addEventListener("click", function () {
+  tasks = tasks.filter(function (task) {
+    return task.completed === false;
+  });
+
+  renderTasks();
+});
+
+  // render tasks if length > 0
+  tasks.forEach(function (task) { // البلص وجودها عشان يضيف علي الي موجود ميمسحش القديم ويضيف
+    taskList.innerHTML += `
+        <article class="task-item-card card border ${task.completed ? "completed" : ""}">
+            <div
+              class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3 px-4 py-3"
+            >
+              <div class="d-flex align-items-center gap-3">
+                <input
+                  type="checkbox"
+                  onChange='toggleTask(${task.id})'
+                  id=${task.id}
+                  ${task.completed ? "checked" : ""}
+                  class="form-check-input task-checkbox m-0"
+                  aria-label="Mark Add Task as completed"
+                />
+                <div>
+                  <label for=${task.id} class="task-title d-block mb-1">
+                    ${task.title}
+                  </label>
+                  <span class="task-badge d-inline-block rounded-pill">
+                    ${task.category}
+                  </span>
+                  ${task.completed ? "<span class='task-completed'>Completed</span>" : ""}
+                </div>
+              </div>
+              <div class="d-flex align-items-center gap-3 ms-auto">
+                <span class="task-timer">00:00:04</span>
+
+                <button
+                  type="button"
+                  class="btn action-circle-btn play-btn rounded-circle d-inline-flex align-items-center justify-content-center"
+                  aria-label="Start timer"
+                >
+                  <i class="fa-solid fa-play" aria-hidden="true"></i>
+                </button>
+
+                <button
+                  type="button"
+                  onClick='deleteTask(${task.id})'
+                  class="btn action-circle-btn delete-btn rounded-circle d-inline-flex align-items-center justify-content-center"
+                  aria-label="Delete task"
+                >
+                  <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+        </article>
+    
+    `;
+  });
+}
+
+renderTasks();
